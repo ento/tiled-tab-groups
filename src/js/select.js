@@ -25,9 +25,7 @@ const Selected = (function () {
 	}
 
 	function updateSelection (x, y, w, h) {
-		for (let id in selectables) {
-			let elem = selectables[id];
-
+		for (const [id, elem] of selectables) {
 			let inSelection = isElementPartInRect(elem, x, y, w, h);
 
 			let outcome = false;
@@ -68,8 +66,7 @@ const Selected = (function () {
 	}
 
 	function updateSelectionItemVisual () {
-		for (let id in selectables) {
-			let elem = selectables[id];
+		for (const [id, elem] of selectables) {
 			setNodeClass(elem, 'selection', selection[id]);
 		}
 	}
@@ -128,7 +125,7 @@ const Selected = (function () {
 
 	self.add = function (id) {
 		ensureUpToDate();
-		let elem = selectables[id];
+		let elem = selectables.get(id);
 		if (elem != null) {
 			selection[id] = true;
 			setNodeClass(elem, 'selection', true);
@@ -136,7 +133,7 @@ const Selected = (function () {
 	}
 
 	self.remove = function (id) {
-		let elem = selectables[id];
+		let elem = selectables.get(id);
 		if (elem != null) {
 			selection[id] = false;
 			setNodeClass(elem, 'selection', false);
@@ -144,10 +141,10 @@ const Selected = (function () {
 	}
 
 	self.removeSelectable = function (id) {
-		let elem = selectables[id];
+		let elem = selectables.get(id);
 		if (elem != null) {
 			delete selection[id];
-			delete selectables[id];
+			selectables.delete(id);
 			setNodeClass(elem, 'selection', false);
 			selectables_need_update = true;
 		}

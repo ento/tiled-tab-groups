@@ -36,6 +36,7 @@ function makeTabNode(tab) {
 		var node = new_element('div', {
 			class: 'tab'
 			, draggable: 'true'
+			, tabIndex: '0'
 			, tabId: tab.id
 		}, [favicon, name, close]);
 
@@ -104,6 +105,7 @@ function deleteTabNode(tabId) {
 	tab_node_pool_anchor.appendChild(tab_object.tab);
 	tab_node_pool.push(tab_object);
 	Selected.removeSelectable(tabId);
+	Focused.removeFocusable(tabId);
 }
 
 function partialUpdate(tab, info) {

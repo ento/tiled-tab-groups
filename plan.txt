@@ -1,0 +1,1 @@
+src/external/hotkeys-js should be a checkout of https://github.com/jaywcjlove/hotkeys-js

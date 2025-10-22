@@ -21,6 +21,11 @@
 	border-color: var(--active-color);
 }
 
+.tab.focused
+{
+	border-color: var(--focus-color);
+}
+
 .tab.inactive
 {
 	font-style: italic;

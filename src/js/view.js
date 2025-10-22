@@ -33,6 +33,39 @@ let STATE = {
 
 let displayAllGroupsButton;
 
+
+function initHotkeys() {
+	hotkeys('j,k,x,enter', function (event, handler) {
+		switch (handler.key) {
+		case 'j': {
+			const nextTab = Focused.findNext();
+			Focused.set(nextTab);
+			break;
+		}
+		case 'k': {
+			const previousTab = Focused.findPrevious();
+			Focused.set(previousTab);
+			break;
+		}
+		case 'x': {
+			const currentTab = Focused.get();
+			currentTab !== null && Selected.add(currentTab);
+			break;
+		}
+		case 'enter': {
+			const currentTab = Focused.get();
+			currentTab !== null && tabNodes[currentTab].tab.click();
+			break;
+		}
+		}
+	});
+	hotkeys('shift+k', function () {
+		Selected.get().forEach((tabId) => {
+			tabNodes[tabId].close.click();
+		});
+	});
+}
+
 async function initView() {
 	await Promise.all([
 		browser.storage.local.get().then(config => {
@@ -40,6 +73,7 @@ async function initView() {
 			use_tst_move = config.use_tst_move || false;
 			use_tst_tree_close = config.use_tst_tree_close || false;
 			use_ftt = config.ftt || false;
+			initHotkeys();
 			switch(config.theme) {
 				case ThemeOption.System:
 					if (window.matchMedia('(prefers-color-scheme: light)').matches) {
@@ -144,8 +178,8 @@ async function initView() {
 	displayAllGroupsButton = document.getElementById('visibility-toggle-button');
 	displayAllGroupsButton.addEventListener('click', () => bgPage.enqueueTask(toggleAllGroupsVisibility));
 
-	Selected.init(function () {
-		let o = {};
+	const getTabs = function () {
+		let o = new Map();
 
 		for (let groupId in groupNodes) {
 			let children = groupNodes[groupId].content.childNodes;
@@ -153,12 +187,14 @@ async function initView() {
 			for (let i = 0; i < n; i++) {
 				let tab = children[i];
 				let id = Number(tab.getAttribute('tabId'));
-				o[id] = tab;
+				o.set(id, tab);
 			}
 		}
 
 		return o;
-	});
+	}
+	Selected.init(getTabs);
+	Focused.init(getTabs);
 
 	document.addEventListener('contextmenu', async function (event) {
 		bgPage.viewContextShown();
@@ -228,6 +264,7 @@ function onCreated(tab, groupId) {
 	updateTabNode(tab);
 	insertTab(tab, groupId);
 	Selected.requireUpdate();
+	Focused.requireUpdate();
 }
 
 function onRemoved(tabId, groupId) {
@@ -315,6 +352,7 @@ function onStashed(groupId) {
 	}
 
 	Selected.requireUpdate();
+	Focused.requireUpdate();
 }
 
 function onGroupCreated(groupId) {
@@ -354,4 +392,5 @@ function onGroupRemoved(groupId) {
 	groupNodes[groupId].group.parentNode.removeChild(groupNodes[groupId].group);
 	delete groupNodes[groupId];
 	Selected.requireUpdate();
+	Focused.requireUpdate();
 }

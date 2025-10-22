@@ -222,6 +222,7 @@ async function fillGroupNodes() {
 	view.stashNode.appendChild(stashed);
 	pinned.appendChild(pinFrag);
 	Selected.requireUpdate();
+	Focused.requireUpdate();
 }
 
 function reorderGroup(groupId) {
@@ -231,6 +232,7 @@ function reorderGroup(groupId) {
 			deleteTabNode(tab.id);
 		}, WINDOW_ID, tab => groupId == TABINTERFACE.getValue(tab.id, 'groupId'));
 		Selected.requireUpdate();
+		Focused.requireUpdate();
 		return;
 	}
 
@@ -265,6 +267,7 @@ function insertTab(tab, groupId = null) {
 		updateTabCountById(groupId);
 		reorderGroup(groupId);
 		Selected.requireUpdate();
+		Focused.requireUpdate();
 	}
 }
 
